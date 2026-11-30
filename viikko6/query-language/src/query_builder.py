@@ -1,4 +1,4 @@
-from matchers import And, HasAtLeast, HasFewerThan, Or, PlaysIn
+from matchers import All, And, HasAtLeast, HasFewerThan, Or, PlaysIn
 
 
 class QueryBuilder:
@@ -22,4 +22,6 @@ class QueryBuilder:
         return QueryBuilder(self._matchers + (Or(*alternatives),))
 
     def build(self):
+        if not self._matchers:
+            return All()
         return And(*self._matchers)

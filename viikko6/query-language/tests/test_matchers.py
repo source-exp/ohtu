@@ -70,6 +70,12 @@ class QueryBuilderTests(unittest.TestCase):
         self.assertTrue(matcher.test(self.player))
         self.assertFalse(matcher.test(self.other_player))
 
+    def test_empty_builder_matches_every_player(self):
+        matcher = QueryBuilder().build()
+
+        self.assertTrue(matcher.test(self.player))
+        self.assertTrue(matcher.test(self.other_player))
+
     def test_one_of_accepts_independent_builder_branches(self):
         query = QueryBuilder()
         matcher = query.one_of(
