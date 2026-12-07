@@ -5,8 +5,8 @@ description: 'Testaa sovelluksen web-käyttöliittymän selaimella. Käytä kun 
 
 1. Käynnistä sovellus projektin juuresta komennolla `uv run python src/app.py`.
 2. Sovellus toimii osoitteessa `http://127.0.0.1:8080`.
-3. Käytä selain- tai Playwright-menetelmää. Tarkista sivun lataus, pelimuodon vaihto ja kierroksen pelaaminen.
-4. Testaa ihminen vs. ihminen -moodi, helppo tekoäly, vaikea tekoäly sekä virheellinen syöte.
-5. Testaa lopetuslogiikka: peli ei saa päättyä 3-0, mutta 3-1 ei pääty. Peli päättyy vasta vähintään kolmella voitolla ja kahden voiton johtoon.
+3. Tee selaintestaus Playwright MCP -palvelimen työkaluilla. Tarkista sivun lataus, pelimuodon vaihto ja kierroksen pelaaminen.
+4. Testaa ihminen vs. ihminen -moodi, helppo tekoäly, vaikea tekoäly sekä virheellinen syöte. Virheellisen syötteen tulee näkyä virheenä muuttamatta pistetilannetta.
+5. Testaa lopetuslogiikka: 3-2-tilanteessa peli jatkuu, mutta peli päättyy, kun pelaajalla on vähintään kolme voittoa ja kahden voiton johto, esimerkiksi 4-2.
 6. Varmista, että kierroksen tilanne, tietokoneen siirto ja voittoteksti näkyvät.
 7. Raportoi testattujen tilanteiden lista sekä lopputulos kustakin.

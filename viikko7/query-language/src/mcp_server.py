@@ -37,7 +37,7 @@ def team_players(team: str) -> list[str]:
 
 
 @mcp.tool()
-def query_players(query: str) -> list[str]:
+def query_players(query: str) -> str:
     """Return players matching query-language syntax.
 
     Syntax: team=NYR, goals>=10, goals<20, assists>=20, points>=30.
@@ -49,7 +49,7 @@ def query_players(query: str) -> list[str]:
     if not isinstance(query, str) or not query.strip():
         raise ValueError("query must be a non-empty string")
     matcher = parse(query.strip())
-    return [str(player) for player in stats.matches(matcher)]
+    return "\n".join(str(player) for player in stats.matches(matcher))
 
 
 if __name__ == "__main__":

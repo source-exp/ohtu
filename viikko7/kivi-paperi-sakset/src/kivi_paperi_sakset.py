@@ -40,6 +40,4 @@ class KiviPaperiSakset:
         return siirto in {"k", "p", "s"}
 
     def _peli_paattynyt(self, tuomari):
-        eka_johto = tuomari.ekan_pisteet >= 3 and tuomari.ekan_pisteet - tuomari.tokan_pisteet >= 2
-        toka_johto = tuomari.tokan_pisteet >= 3 and tuomari.tokan_pisteet - tuomari.ekan_pisteet >= 2
-        return eka_johto or toka_johto
+        return tuomari.peli_paattynyt()

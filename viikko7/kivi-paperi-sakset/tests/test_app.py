@@ -38,15 +38,51 @@ def test_game_needs_two_point_lead(client):
     start(client, "human")
     for moves in [
         ("k", "s"),
+        ("k", "p"),
         ("k", "s"),
-        ("k", "k"),
-        ("s", "k"),
+        ("k", "p"),
+        ("k", "s"),
     ]:
         client.post("/play", data={"eka_move": moves[0], "toka_move": moves[1]})
     response = client.get("/")
     assert "winner" not in response.get_data(as_text=True)
-    assert "Pelitilanne: 2 - 1" in response.get_data(as_text=True)
+    assert "Pelitilanne: 3 - 2" in response.get_data(as_text=True)
 
-    for moves in [("k", "s"), ("k", "s")]:
-        response = client.post("/play", data={"eka_move": moves[0], "toka_move": moves[1]})
+    response = client.post("/play", data={"eka_move": "k", "toka_move": "s"})
+    assert "Pelitilanne: 4 - 2" in response.get_data(as_text=True)
     assert "Ensimmäinen pelaaja voitti!" in response.get_data(as_text=True)
+
+
+def test_ai_game_modes_work_and_do_not_share_state(client):
+    another_client = app.test_client()
+    for mode, move, score, computer_move in (
+        ("easy", "k", "0 - 1", "p"),
+        ("hard", "p", "1 - 0", "k"),
+    ):
+        start(client, mode)
+        start(another_client, mode)
+        response = client.post("/play", data={"eka_move": move})
+        other_response = another_client.post("/play", data={"eka_move": move})
+        html = response.get_data(as_text=True)
+        other_html = other_response.get_data(as_text=True)
+        assert f"Tietokone valitsi: {computer_move}" in html
+        assert f"Tietokone valitsi: {computer_move}" in other_html
+        assert f"Pelitilanne: {score}" in html
+        assert f"Pelitilanne: {score}" in other_html
+
+
+def test_hard_ai_memory_is_isolated_between_sessions(client):
+    another_client = app.test_client()
+    start(client, "hard")
+    start(another_client, "hard")
+
+    for move, other_move, expected, other_expected in zip(
+        ("k", "k", "k"),
+        ("p", "p", "p"),
+        ("k", "k", "p"),
+        ("k", "k", "s"),
+    ):
+        response = client.post("/play", data={"eka_move": move})
+        other_response = another_client.post("/play", data={"eka_move": other_move})
+        assert f"Tietokone valitsi: {expected}" in response.get_data(as_text=True)
+        assert f"Tietokone valitsi: {other_expected}" in other_response.get_data(as_text=True)

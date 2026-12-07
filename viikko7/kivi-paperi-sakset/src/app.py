@@ -1,17 +1,26 @@
+import os
+import secrets
+
 from flask import Flask, render_template, request, session
 
 from tekoaly import Tekoaly
 from tekoaly_parannettu import TekoalyParannettu
+from tuomari import Tuomari
 
 
 app = Flask(__name__)
-app.secret_key = "development-only-change-before-production"
+app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
 
 VALID_MOVES = {"k", "p", "s"}
 MODE_NAMES = {
     "human": "Ihminen vs. ihminen",
     "easy": "Ihminen vs. helppo tekoäly",
     "hard": "Ihminen vs. vaikea tekoäly",
+}
+MOVE_RESULTS = {
+    "tasapeli": "Tasapeli",
+    "eka": "Ensimmäinen pelaaja voitti kierroksen",
+    "toka": "Toinen pelaaja voitti kierroksen",
 }
 
 
@@ -23,58 +32,49 @@ def reset_game(mode):
     session["round"] = 0
     session["last"] = ""
     session["computer_move"] = ""
-    session.pop("ai_easy", None)
-    session.pop("ai_hard_memory", None)
+    session["ai_moves"] = []
+
+
+def current_judge():
+    return Tuomari(
+        session.get("eka", 0),
+        session.get("toka", 0),
+        session.get("tasapelit", 0),
+    )
+
+
+def ai_move(mode, player_move):
     if mode == "easy":
-        app.extensions["easy_ai"] = Tekoaly()
-    elif mode == "hard":
-        app.extensions["hard_ai"] = TekoalyParannettu(10)
+        ai = Tekoaly()
+        for _ in range(session["round"]):
+            ai.anna_siirto()
+        return ai.anna_siirto()
 
-
-def easy_ai_move():
-    if "easy_ai" not in app.extensions:
-        app.extensions["easy_ai"] = Tekoaly()
-    return app.extensions["easy_ai"].anna_siirto()
-
-
-def hard_ai_move(player_move):
-    if "hard_ai" not in app.extensions:
-        app.extensions["hard_ai"] = TekoalyParannettu(10)
-    ai = app.extensions["hard_ai"]
+    ai = TekoalyParannettu(10)
+    for previous_move in session.get("ai_moves", []):
+        ai.aseta_siirto(previous_move)
     move = ai.anna_siirto()
-    ai.aseta_siirto(player_move)
+    session["ai_moves"] = (session.get("ai_moves", []) + [player_move])[-10:]
     return move
 
 
 def game_finished():
-    eka = session["eka"]
-    toka = session["toka"]
-    return (eka >= 3 and eka - toka >= 2) or (toka >= 3 and toka - eka >= 2)
+    return current_judge().peli_paattynyt()
 
 
 def score_text():
-    if session["eka"] > session["toka"] and game_finished():
+    judge = current_judge()
+    if judge.ekan_pisteet > judge.tokan_pisteet and judge.peli_paattynyt():
         return "Ensimmäinen pelaaja voitti!"
-    if session["toka"] > session["eka"] and game_finished():
+    if judge.tokan_pisteet > judge.ekan_pisteet and judge.peli_paattynyt():
         return "Toinen pelaaja voitti!"
     return ""
 
 
-def judge_move(eka_move, toka_move):
-    if eka_move == toka_move:
-        session["tasapelit"] += 1
-        session["last"] = "Tasapeli"
-        return
-    if (
-        (eka_move == "k" and toka_move == "s")
-        or (eka_move == "s" and toka_move == "p")
-        or (eka_move == "p" and toka_move == "k")
-    ):
-        session["eka"] += 1
-        session["last"] = "Ensimmäinen pelaaja voitti kierroksen"
-    else:
-        session["toka"] += 1
-        session["last"] = "Toinen pelaaja voitti kierroksen"
+def save_judge(judge):
+    session["eka"] = judge.ekan_pisteet
+    session["toka"] = judge.tokan_pisteet
+    session["tasapelit"] = judge.tasapelit
 
 
 @app.route("/")
@@ -122,13 +122,14 @@ def play():
         if toka_move not in VALID_MOVES:
             session["last"] = "Virheellinen syöte"
             return index()
-    elif mode == "easy":
-        toka_move = easy_ai_move()
     else:
-        toka_move = hard_ai_move(eka_move)
+        toka_move = ai_move(mode, eka_move)
 
     session["computer_move"] = toka_move if mode != "human" else ""
-    judge_move(eka_move, toka_move)
+    judge = current_judge()
+    result = judge.kirjaa_siirto(eka_move, toka_move)
+    save_judge(judge)
+    session["last"] = MOVE_RESULTS[result]
     session["round"] += 1
     return index()
 
