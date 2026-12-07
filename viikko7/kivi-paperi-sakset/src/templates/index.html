@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kivi-paperi-sakset</title>
+    <style>
+        body { font-family: sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+        fieldset { margin: 1rem 0; }
+        button { padding: 0.6rem 1rem; margin: 0.2rem; }
+        .status { background: #eee; padding: 1rem; }
+    </style>
+</head>
+<body>
+    <h1>Kivi-paperi-sakset</h1>
+
+    <form method="post" action="/start">
+        <label for="mode">Pelimuoto</label>
+        <select id="mode" name="mode">
+            <option value="human" {% if mode == "human" %}selected{% endif %}>Ihminen vs. ihminen</option>
+            <option value="easy" {% if mode == "easy" %}selected{% endif %}>Ihminen vs. helppo tekoäly</option>
+            <option value="hard" {% if mode == "hard" %}selected{% endif %}>Ihminen vs. vaikea tekoäly</option>
+        </select>
+        <button type="submit">Aloita uusi peli</button>
+    </form>
+
+    <h2>{{ mode_name }}</h2>
+    <div class="status">
+        <p>Pelitilanne: {{ eka }} - {{ toka }}</p>
+        <p>Tasapelit: {{ tasapelit }} | Kierros: {{ round_number }}</p>
+        {% if computer_move %}
+        <p id="computer_move">Tietokone valitsi: {{ computer_move }}</p>
+        {% endif %}
+        <p id="last">{{ last }}</p>
+        {% if winner %}
+        <p id="winner">{{ winner }}</p>
+        {% endif %}
+    </div>
+
+    {% if not finished %}
+    <form method="post" action="/play" id="play-form">
+        <fieldset>
+            <legend>Ensimmäinen pelaaja</legend>
+            <label><input type="radio" name="eka_move" value="k"> Kivi</label>
+            <label><input type="radio" name="eka_move" value="p"> Paperi</label>
+            <label><input type="radio" name="eka_move" value="s"> Sakset</label>
+        </fieldset>
+        {% if mode == "human" %}
+        <fieldset>
+            <legend>Toinen pelaaja</legend>
+            <label><input type="radio" name="toka_move" value="k"> Kivi</label>
+            <label><input type="radio" name="toka_move" value="p"> Paperi</label>
+            <label><input type="radio" name="toka_move" value="s"> Sakset</label>
+        </fieldset>
+        {% endif %}
+        <button type="submit">Pelaa kierros</button>
+    </form>
+    {% endif %}
+</body>
+</html>
