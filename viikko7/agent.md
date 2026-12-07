@@ -11,3 +11,5 @@ Agentti muunsi aiemmin luodun CLI-pelikoodin yläluokkapohjaksi ja erilliseen te
 Katselmointiprompti täyttää pyydetyn rakenteen, mutta sitä ei voitu ajaa Local-harnessissa tässä rajapinnassa. Prompti ohjaa agenttia listaamaan koko projektin tiedostot, lukemaan ne itse, olemaan muuttamatta tiedostoja ja raportimaan tiedostot, rivit sekä korjausehdotukset. Katselmoinnissa olisi tarkasteltu toteutuksen toisteisuus, testien laatu, debug-asetukset, salaisuudet ja syötteen validointi.
 
 Uutta opittiin erityisesti siitä, miten pelilogiikka kannattaa pitää erillään käyttöliittymästä. Tekoäly voi tuottaa nopeasti toimivan rakenteen, mutta sen tuotokset on testattava ja tarkastettava riippuvuuksien, tietoturvan ja lopetuslogiikan osalta.
+
+Stash harjoitusrivi
